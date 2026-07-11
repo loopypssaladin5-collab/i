@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pour toi</title>
+<style>
+  :root{
+    --noir: #0b0708;
+    --bordeaux: #6e1423;
+    --bordeaux-vif: #9a1b30;
+    --or: #c9a24a;
+    --creme: #f3e9dd;
+    --rose-poudre: #e3c3c0;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html,body{
+    height:100%;
+    background: var(--noir);
+    overflow:hidden;
+    font-family: 'Georgia', 'Cormorant Garamond', serif;
+  }
+
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+
+  /* fond texturé + vignette */
+  .fond{
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(110,20,35,0.35), transparent 60%),
+      radial-gradient(ellipse at 50% 100%, rgba(0,0,0,0.9), transparent 70%),
+      var(--noir);
+    z-index:0;
+  }
+
+  .grain{
+    position:fixed; inset:0;
+    opacity:0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index:1; pointer-events:none;
+  }
+
+  .scene{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:480px;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding: 8vh 8vw;
+  }
+
+  .ligne{
+    position:absolute;
+    opacity:0;
+    transform: translateY(18px);
+    transition: opacity 1s ease, transform 1s ease;
+    color: var(--creme);
+    font-size: clamp(1.4rem, 6vw, 2.1rem);
+    line-height:1.5;
+    font-weight:400;
+    letter-spacing:0.3px;
+  }
+
+  .ligne.eyebrow{
+    font-family: 'Poppins', 'Helvetica Neue', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 4px;
+    text-transform:uppercase;
+    color: var(--or);
+    font-weight:500;
+  }
+
+  .ligne .accent{
+    color: var(--or);
+    font-style: italic;
+  }
+
+  .ligne.visible{
+    opacity:1;
+    transform: translateY(0);
+  }
+
+  .ligne.sort{
+    opacity:0;
+    transform: translateY(-14px);
+  }
+
+  /* coeur battant, présent en filigrane du début à la fin */
+  .coeur-fond{
+    position:fixed;
+    top:50%; left:50%;
+    width:70vmin; height:70vmin;
+    transform:translate(-50%,-50%);
+    z-index:0;
+    opacity:0.05;
+    animation: battement 2.6s ease-in-out infinite;
+  }
+  .coeur-fond svg{ width:100%; height:100%; fill: var(--bordeaux-vif); }
+
+  @keyframes battement{
+    0%,100%{ transform:translate(-50%,-50%) scale(1); }
+    45%{ transform:translate(-50%,-50%) scale(1.06); }
+  }
+
+  /* écran final */
+  .final{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap: 22px;
+    opacity:0;
+    transition: opacity 1.4s ease;
+    padding: 10vh 8vw;
+  }
+  .final.visible{ opacity:1; }
+
+  .cadre-photo{
+    width: 62vmin;
+    height: 62vmin;
+    max-width: 300px;
+    max-height: 300px;
+    border-radius: 6px;
+    border: 1px solid rgba(201,162,74,0.5);
+    box-shadow: 0 0 0 6px var(--noir), 0 20px 60px rgba(0,0,0,0.6);
+    overflow:hidden;
+    position:relative;
+    background: linear-gradient(160deg, #1a0e10, #0b0708);
+  }
+  .cadre-photo img{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .cadre-photo .placeholder{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    color: rgba(243,233,221,0.35);
+    font-family:'Poppins',sans-serif;
+    font-size:0.7rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    text-align:center;
+    padding: 20px;
+  }
+
+  .final h1{
+    font-size: clamp(1.6rem, 7vw, 2.4rem);
+    color: var(--creme);
+    font-weight:400;
+    font-style: italic;
+  }
+  .final h1 .or{ color:var(--or); }
+
+  .final p{
+    font-family:'Poppins', sans-serif;
+    font-size:0.85rem;
+    letter-spacing:1px;
+    color: rgba(243,233,221,0.55);
+  }
+
+  .petits-coeurs{
+    position:absolute; inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:1;
+  }
+  .petit-coeur{
+    position:absolute;
+    bottom:-10%;
+    font-size: 1.1rem;
+    color: var(--bordeaux-vif);
+    opacity:0.8;
+    animation: flotter 6s linear infinite;
+  }
+  @keyframes flotter{
+    0%{ transform: translateY(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.8; }
+    90%{ opacity:0.5; }
+    100%{ transform: translateY(-115vh) rotate(30deg); opacity:0; }
+  }
+
+  .rejouer{
+    margin-top: 6px;
+    font-family:'Poppins',sans-serif;
+    font-size:0.7rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color: rgba(243,233,221,0.4);
+    border: 1px solid rgba(243,233,221,0.25);
+    background:transparent;
+    padding: 10px 22px;
+    border-radius: 999px;
+    cursor:pointer;
+    transition: all .3s ease;
+  }
+  .rejouer:hover{
+    color: var(--or);
+    border-color: var(--or);
+  }
+
+  /* écran de démarrage (débloque l'audio) */
+  .demarrage{
+    position:fixed; inset:0;
+    z-index:10;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    background: var(--noir);
+    transition: opacity .8s ease;
+  }
+  .demarrage.cache{
+    opacity:0;
+    pointer-events:none;
+  }
+  .demarrage-coeur{
+    font-size:2.4rem;
+    color: var(--bordeaux-vif);
+    animation: battement 2.2s ease-in-out infinite;
+  }
+  .demarrage-titre{
+    font-family:'Poppins', sans-serif;
+    font-size:0.75rem;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color: rgba(243,233,221,0.6);
+  }
+  .demarrage-bouton{
+    font-family:'Poppins', sans-serif;
+    font-size:0.75rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color: var(--creme);
+    background: transparent;
+    border: 1px solid var(--or);
+    padding: 14px 30px;
+    border-radius: 999px;
+    cursor:pointer;
+    transition: all .3s ease;
+  }
+  .demarrage-bouton:hover{
+    background: var(--or);
+    color: var(--noir);
+  }
+
+  /* upload photo par le destinataire */
+  .cadre-photo{ cursor:pointer; }
+  .cadre-photo .placeholder .plus{
+    display:block;
+    font-size:1.6rem;
+    color: var(--or);
+    margin-top:6px;
+  }
+  .cadre-photo img#photoAjoutee{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+
+  .lien-photo{
+    margin-top: 4px;
+    font-family:'Poppins',sans-serif;
+    font-size:0.7rem;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color: var(--noir);
+    background: var(--or);
+    border: 1px solid var(--or);
+    padding: 10px 22px;
+    border-radius: 999px;
+    cursor:pointer;
+    transition: all .3s ease;
+  }
+  .lien-photo:hover{ opacity:0.85; }
+  .statut-lien{
+    font-family:'Poppins',sans-serif;
+    font-size:0.68rem;
+    color: rgba(243,233,221,0.5);
+    min-height: 14px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="fond"></div>
+  <div class="grain"></div>
+
+  <div class="coeur-fond">
+    <svg viewBox="0 0 32 29" xmlns="http://www.w3.org/2000/svg">
+      <path d="M23.6 0c-3.2 0-6 1.7-7.6 4.4C14.4 1.7 11.6 0 8.4 0 3.8 0 0 3.8 0 8.4 0 16.9 16 29 16 29s16-12.1 16-20.6C32 3.8 28.2 0 23.6 0z"/>
+    </svg>
+  </div>
+
+  <div class="demarrage" id="demarrage">
+    <div class="demarrage-coeur">♥</div>
+    <p class="demarrage-titre">Un message pour toi</p>
+    <button class="demarrage-bouton" id="btnDemarrer">Appuie pour commencer</button>
+  </div>
+
+  <div class="scene" id="scene">
+    <div class="ligne eyebrow" data-t="0">Un message pour toi</div>
+    <div class="ligne" data-t="1">Il y a quelque chose<br>que je veux te dire<span class="accent">...</span></div>
+    <div class="ligne" data-t="2">Depuis le premier jour,<br>tu occupes une place<br>que personne d'autre<br>n'a jamais eue.</div>
+    <div class="ligne" data-t="3">Chaque petit détail chez toi<br>est devenu <span class="accent">mon endroit préféré</span><br>dans ce monde.</div>
+    <div class="ligne" data-t="4">Je ne cherchais pas l'amour<br>quand tu es arrivé(e)<span class="accent">...</span><br>et pourtant, te voilà.</div>
+    <div class="ligne" data-t="5">Avec toi, plus besoin<br>de chercher ma route<span class="accent">...</span></div>
+    <div class="ligne" data-t="6"><span class="accent">Sois mon chemin</span><br>qui mène à l'amour.</div>
+    <div class="ligne" data-t="7">Sois le calme<br>après mes tempêtes,<br>la maison où je reviens<br>toujours.</div>
+    <div class="ligne" data-t="8">Sois la raison<br>pour laquelle je souris<br>sans même m'en rendre compte.</div>
+    <div class="ligne" data-t="9">Parce que ton amour<br>ne se contente pas de me trouver<span class="accent">...</span><br>il me <span class="accent">construit</span>, chaque jour.</div>
+    <div class="ligne" data-t="10">Alors aujourd'hui,<br>je voulais juste<br>te le rappeler <span class="accent">simplement</span> :</div>
+  </div>
+
+  <div class="petits-coeurs" id="petitsCoeurs"></div>
+
+  <div class="final" id="final">
+    <div class="cadre-photo" id="cadrePhoto">
+      <div class="placeholder" id="placeholderPhoto">Ajoute une photo<br><span class="plus">+</span></div>
+      <img id="photoAjoutee" alt="Notre photo" style="display:none;">
+      <input type="file" id="inputPhoto" accept="image/*" hidden>
+    </div>
+    <h1>Je t'aime, <span class="or">tout simplement.</span></h1>
+    <p>— pour toi, pour toujours</p>
+    <button class="rejouer" onclick="rejouer()">Revoir</button>
+    <button class="lien-photo" id="btnCopierLien" style="display:none;">Copier le lien avec la photo</button>
+    <p class="statut-lien" id="statutLien"></p>
+  </div>
+
+  <audio id="musiqueFond" src="musique.mp3" preload="auto"></audio>
+
+<script>
+  const lignes = Array.from(document.querySelectorAll('.ligne'));
+  const finalEl = document.getElementById('final');
+  const scene = document.getElementById('scene');
+  const petitsCoeurs = document.getElementById('petitsCoeurs');
+  const dureeAffichage = 2200; // ms pendant lesquels chaque ligne reste visible
+  const dureeTransition = 1000;
+
+  let timers = [];
+
+  function creerCoeurs(){
+    petitsCoeurs.innerHTML = '';
+    for(let i=0;i<14;i++){
+      const c = document.createElement('div');
+      c.className = 'petit-coeur';
+      c.textContent = '♥';
+      c.style.left = Math.random()*100 + '%';
+      c.style.animationDelay = (Math.random()*6) + 's';
+      c.style.animationDuration = (5 + Math.random()*3) + 's';
+      c.style.fontSize = (0.8 + Math.random()*1.1) + 'rem';
+      petitsCoeurs.appendChild(c);
+    }
+  }
+
+  function jouer(){
+    timers.forEach(t => clearTimeout(t));
+    timers = [];
+    lignes.forEach(l => { l.classList.remove('visible','sort'); });
+    scene.style.opacity = 1;
+    scene.style.pointerEvents = 'auto';
+    finalEl.classList.remove('visible');
+    petitsCoeurs.innerHTML = '';
+
+    let t = 300;
+    lignes.forEach((ligne, i) => {
+      timers.push(setTimeout(() => ligne.classList.add('visible'), t));
+      timers.push(setTimeout(() => ligne.classList.add('sort'), t + dureeAffichage));
+      t += dureeAffichage + dureeTransition;
+    });
+
+    timers.push(setTimeout(() => {
+      scene.style.transition = 'opacity 1s ease';
+      scene.style.opacity = 0;
+      scene.style.pointerEvents = 'none';
+    }, t));
+
+    timers.push(setTimeout(() => {
+      finalEl.classList.add('visible');
+      creerCoeurs();
+    }, t + 900));
+  }
+
+  function rejouer(){ jouer(); }
+
+  // écran de démarrage : débloque la lecture audio (politique navigateur)
+  const demarrage = document.getElementById('demarrage');
+  const btnDemarrer = document.getElementById('btnDemarrer');
+  const musique = document.getElementById('musiqueFond');
+
+  btnDemarrer.addEventListener('click', () => {
+    musique.volume = 0.6;
+    const pointDepartSouhaite = 64; // 1:04
+
+    const demarrerLecture = () => {
+      const depart = (musique.duration && musique.duration > pointDepartSouhaite)
+        ? pointDepartSouhaite
+        : 0; // si le fichier est plus court, on part du début
+      musique.currentTime = depart;
+      musique.play().catch(() => {});
+      musique.addEventListener('ended', () => {
+        musique.currentTime = depart;
+        musique.play().catch(() => {});
+      });
+    };
+
+    if(musique.readyState >= 1){
+      demarrerLecture();
+    } else {
+      musique.addEventListener('loadedmetadata', demarrerLecture, { once:true });
+    }
+
+    demarrage.classList.add('cache');
+    jouer();
+  });
+
+  musique.addEventListener('error', () => {
+    const avis = document.createElement('p');
+    avis.textContent = 'musique.mp3 introuvable — place le fichier à côté de ce HTML.';
+    avis.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font-family:Poppins,sans-serif;font-size:0.65rem;letter-spacing:0.5px;color:#e3c3c0;background:rgba(0,0,0,0.6);padding:8px 14px;border-radius:8px;z-index:20;text-align:center;max-width:80vw;';
+    document.body.appendChild(avis);
+  });
+
+  // upload de la photo par le destinataire, intégrée directement dans le lien
+  const cadrePhoto = document.getElementById('cadrePhoto');
+  const inputPhoto = document.getElementById('inputPhoto');
+  const photoAjoutee = document.getElementById('photoAjoutee');
+  const placeholderPhoto = document.getElementById('placeholderPhoto');
+  const btnCopierLien = document.getElementById('btnCopierLien');
+  const statutLien = document.getElementById('statutLien');
+
+  cadrePhoto.addEventListener('click', () => inputPhoto.click());
+
+  function compresserImage(fichier, tailleMax, callback){
+    const lecteur = new FileReader();
+    lecteur.onload = (evt) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if(width > height && width > tailleMax){
+          height = Math.round(height * (tailleMax / width));
+          width = tailleMax;
+        } else if(height > tailleMax){
+          width = Math.round(width * (tailleMax / height));
+          height = tailleMax;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        callback(canvas.toDataURL('image/jpeg', 0.65));
+      };
+      img.src = evt.target.result;
+    };
+    lecteur.readAsDataURL(fichier);
+  }
+
+  function afficherLienPartage(dataUrl){
+    const base = location.href.split('#')[0];
+    const lienComplet = base + '#photo=' + encodeURIComponent(dataUrl);
+    btnCopierLien.style.display = 'inline-block';
+    btnCopierLien.onclick = () => {
+      navigator.clipboard.writeText(lienComplet).then(() => {
+        statutLien.textContent = 'Lien copié — envoie-le maintenant.';
+      }).catch(() => {
+        statutLien.textContent = lienComplet;
+      });
+    };
+  }
+
+  inputPhoto.addEventListener('change', (e) => {
+    const fichier = e.target.files[0];
+    if(!fichier) return;
+    compresserImage(fichier, 480, (dataUrl) => {
+      photoAjoutee.src = dataUrl;
+      photoAjoutee.style.display = 'block';
+      placeholderPhoto.style.display = 'none';
+      history.replaceState(null, '', '#photo=' + encodeURIComponent(dataUrl));
+      afficherLienPartage(dataUrl);
+    });
+  });
+
+  // affiche la photo si elle est déjà présente dans le lien reçu
+  window.addEventListener('load', () => {
+    const hash = location.hash;
+    if(hash.startsWith('#photo=')){
+      const dataUrl = decodeURIComponent(hash.replace('#photo=', ''));
+      photoAjoutee.src = dataUrl;
+      photoAjoutee.style.display = 'block';
+      placeholderPhoto.style.display = 'none';
+    }
+  });
+</script>
+
+</body>
+</html>
